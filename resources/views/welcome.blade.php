@@ -54,7 +54,7 @@
                 </p>
             </div>
 
-            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div class="grid md:grid-cols-2 gap-6 mb-6">
                 <!-- Card 1: Instancia -->
                 <div class="bg-slate-800/50 border border-slate-700/50 rounded-2xl p-8 backdrop-blur-sm hover:border-indigo-500/50 transition-all duration-300 hover:shadow-[0_0_30px_-5px_rgba(99,102,241,0.2)] hover:-translate-y-1">
                     <div :class="isConnected ? 'bg-emerald-500/10 border-emerald-500/20 text-emerald-400' : 'bg-indigo-500/10 border-indigo-500/20 text-indigo-400'" class="w-12 h-12 rounded-xl flex items-center justify-center mb-6 border transition-colors">
@@ -106,7 +106,9 @@
                         Webhook Activo
                     </div>
                 </div>
+            </div>
 
+            <div class="grid md:grid-cols-2 gap-6">
                 <!-- Card 3: Configurar IA -->
                 <div class="bg-slate-800/50 border border-slate-700/50 rounded-2xl p-8 backdrop-blur-sm hover:border-pink-500/50 transition-all duration-300 hover:shadow-[0_0_30px_-5px_rgba(236,72,153,0.2)] hover:-translate-y-1 flex flex-col">
                     <div class="bg-pink-500/10 border-pink-500/20 text-pink-400 w-12 h-12 rounded-xl flex items-center justify-center mb-6 border transition-colors">
@@ -117,9 +119,25 @@
                     <h3 class="text-xl font-semibold mb-3 text-white">3. Configurar IA</h3>
                     <p class="text-slate-400 text-sm mb-6 flex-grow">Define la personalidad, servicios, métodos de pago y reglas de tu asistente virtual.</p>
                     
-                    <button @click="showPromptModal = true" class="w-full bg-pink-600 hover:bg-pink-500 shadow-lg shadow-pink-600/20 text-white font-medium py-2.5 px-4 rounded-xl transition-colors flex justify-center items-center gap-2">
+                    <button @click="showPromptModal = true" class="w-full bg-pink-600 hover:bg-pink-500 shadow-lg shadow-pink-600/20 text-white font-medium py-2.5 px-4 rounded-xl transition-colors flex justify-center items-center gap-2 mt-auto">
                         Editar Comportamiento
                         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-4 h-4"><path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L6.832 19.82a4.5 4.5 0 01-1.89 1.13l-2.685.8.8-2.685a4.5 4.5 0 011.13-1.89l12.683-12.683z" /><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 7.125L16.862 4.487" /></svg>
+                    </button>
+                </div>
+
+                <!-- Card 4: Servicios DB -->
+                <div class="bg-slate-800/50 border border-slate-700/50 rounded-2xl p-8 backdrop-blur-sm hover:border-amber-500/50 transition-all duration-300 hover:shadow-[0_0_30px_-5px_rgba(245,158,11,0.2)] hover:-translate-y-1 flex flex-col h-full">
+                    <div class="bg-amber-500/10 border-amber-500/20 text-amber-400 w-12 h-12 rounded-xl flex items-center justify-center mb-6 border transition-colors">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-6 h-6">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 3h1.386c.51 0 .955.343 1.087.835l.383 1.437M7.5 14.25a3 3 0 00-3 3h15.75m-12.75-3h11.218c1.121-2.3 2.1-4.684 2.924-7.138a60.114 60.114 0 00-16.536-1.84M7.5 14.25L5.106 5.272M6 20.25a.75.75 0 11-1.5 0 .75.75 0 011.5 0zm12.75 0a.75.75 0 11-1.5 0 .75.75 0 011.5 0z" />
+                        </svg>
+                    </div>
+                    <h3 class="text-xl font-semibold mb-3 text-white">4. Mis Servicios y Cursos</h3>
+                    <p class="text-slate-400 text-sm mb-6 flex-grow">Gestiona tu catálogo de servicios en la base de datos para que la IA los ofrezca con precisión y envíe imágenes.</p>
+                    
+                    <button @click="showServicesModal = true" class="w-full bg-amber-600 hover:bg-amber-500 shadow-lg shadow-amber-600/20 text-white font-medium py-2.5 px-4 rounded-xl transition-colors flex justify-center items-center gap-2 mt-auto">
+                        Gestionar Catálogo (<span x-text="services.length"></span>)
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-4 h-4"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" /></svg>
                     </button>
                 </div>
             </div>
@@ -249,6 +267,105 @@
         </div>
     </div>
 
+    <!-- Modal para Servicios -->
+    <div x-show="showServicesModal" style="display: none;" class="fixed inset-0 z-50 overflow-y-auto" aria-labelledby="modal-services-title" role="dialog" aria-modal="true">
+        <div class="flex items-end justify-center min-h-screen px-4 pt-4 pb-20 text-center sm:block sm:p-0">
+            <!-- Overlay -->
+            <div x-show="showServicesModal" x-transition.opacity class="fixed inset-0 transition-opacity bg-slate-900/80 backdrop-blur-sm" aria-hidden="true" @click="showServicesModal = false"></div>
+            <span class="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
+
+            <!-- Contenido del Modal -->
+            <div x-show="showServicesModal" 
+                 x-transition:enter="ease-out duration-300" x-transition:enter-start="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95" x-transition:enter-end="opacity-100 translate-y-0 sm:scale-100" 
+                 x-transition:leave="ease-in duration-200" x-transition:leave-start="opacity-100 translate-y-0 sm:scale-100" x-transition:leave-end="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95" 
+                 class="inline-block px-4 pt-5 pb-4 text-left align-bottom transition-all transform bg-slate-800 border border-slate-700 rounded-2xl shadow-2xl sm:my-8 sm:align-middle sm:max-w-4xl sm:w-full sm:p-6 relative max-h-[90vh] overflow-y-auto">
+                
+                <button @click="showServicesModal = false" class="absolute top-4 right-4 text-slate-400 hover:text-white">
+                    <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
+                </button>
+
+                <div class="sm:flex sm:items-start w-full">
+                    <div class="w-full text-left mt-3 sm:mt-0">
+                        <h3 class="text-xl leading-6 font-medium text-white mb-6 flex items-center justify-between" id="modal-services-title">
+                            <span>Catálogo de Servicios y Cursos</span>
+                            <button @click="showServiceForm = !showServiceForm" class="text-sm bg-indigo-500/20 text-indigo-400 hover:bg-indigo-500/30 px-3 py-1.5 rounded-lg transition-colors flex items-center gap-1">
+                                <span x-text="showServiceForm ? 'Cerrar Formulario' : '+ Nuevo Servicio'"></span>
+                            </button>
+                        </h3>
+
+                        <!-- Formulario para nuevo servicio -->
+                        <div x-show="showServiceForm" x-collapse class="mb-8 bg-slate-900/50 p-5 rounded-xl border border-slate-700/50">
+                            <form @submit.prevent="saveService" class="space-y-4">
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                    <div>
+                                        <label class="block text-sm font-medium text-slate-300 mb-1">Nombre del Servicio/Curso *</label>
+                                        <input type="text" x-model="newService.name" required class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-white focus:border-amber-500 focus:ring-1 focus:ring-amber-500">
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-slate-300 mb-1">Imagen (Folleto/Banner)</label>
+                                        <input type="file" x-ref="serviceImage" accept="image/*" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-slate-400 file:mr-4 file:py-1 file:px-3 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-amber-500/10 file:text-amber-400 hover:file:bg-amber-500/20 cursor-pointer">
+                                    </div>
+                                    <div class="md:col-span-2">
+                                        <label class="block text-sm font-medium text-slate-300 mb-1">Descripción</label>
+                                        <textarea x-model="newService.description" rows="2" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-white focus:border-amber-500 focus:ring-1 focus:ring-amber-500"></textarea>
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-slate-300 mb-1">Horarios</label>
+                                        <input type="text" x-model="newService.schedules" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-white focus:border-amber-500 focus:ring-1 focus:ring-amber-500">
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-slate-300 mb-1">Métodos de Pago Específicos</label>
+                                        <input type="text" x-model="newService.payment_methods" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-white focus:border-amber-500 focus:ring-1 focus:ring-amber-500">
+                                    </div>
+                                    <div class="md:col-span-2">
+                                        <label class="block text-sm font-medium text-slate-300 mb-1">Metodología (Presencial, Virtual, etc.)</label>
+                                        <input type="text" x-model="newService.methodology" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-white focus:border-amber-500 focus:ring-1 focus:ring-amber-500">
+                                    </div>
+                                </div>
+                                <div class="flex justify-end pt-2">
+                                    <button type="submit" :disabled="savingService" class="bg-amber-600 hover:bg-amber-500 text-white font-medium py-2 px-6 rounded-lg transition-colors flex items-center gap-2">
+                                        <span x-show="!savingService">Guardar Servicio</span>
+                                        <span x-show="savingService">Guardando...</span>
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+
+                        <!-- Lista de servicios -->
+                        <div class="space-y-3">
+                            <p x-show="services.length === 0" class="text-slate-400 text-center py-8">No has agregado ningún servicio aún.</p>
+                            <template x-for="svc in services" :key="svc.id">
+                                <div class="bg-slate-900/30 border border-slate-700 rounded-xl p-4 flex gap-4 items-start">
+                                    <div x-show="svc.image_path" class="shrink-0">
+                                        <img :src="svc.image_path" class="w-20 h-20 object-cover rounded-lg border border-slate-700">
+                                    </div>
+                                    <div x-show="!svc.image_path" class="shrink-0 w-20 h-20 bg-slate-800 rounded-lg border border-slate-700 flex items-center justify-center text-slate-500">
+                                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-6 h-6"><path stroke-linecap="round" stroke-linejoin="round" d="m2.25 15.75 5.159-5.159a2.25 2.25 0 0 1 3.182 0l5.159 5.159m-1.5-1.5 1.409-1.409a2.25 2.25 0 0 1 3.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 0 0 1.5-1.5V6a1.5 1.5 0 0 0-1.5-1.5H3.75A1.5 1.5 0 0 0 2.25 6v12a1.5 1.5 0 0 0 1.5 1.5Zm10.5-11.25h.008v.008h-.008V8.25Zm.375 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Z" /></svg>
+                                    </div>
+                                    
+                                    <div class="flex-grow">
+                                        <h4 class="text-lg font-medium text-white" x-text="svc.name"></h4>
+                                        <p class="text-sm text-slate-400 mt-1" x-text="svc.description"></p>
+                                        <div class="flex flex-wrap gap-2 mt-3">
+                                            <span x-show="svc.schedules" class="text-xs bg-slate-800 text-slate-300 px-2 py-1 rounded-md border border-slate-700" x-text="'Horario: ' + svc.schedules"></span>
+                                            <span x-show="svc.methodology" class="text-xs bg-slate-800 text-slate-300 px-2 py-1 rounded-md border border-slate-700" x-text="'Metodología: ' + svc.methodology"></span>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="shrink-0">
+                                        <button @click="deleteService(svc.id)" class="text-red-400 hover:text-red-300 hover:bg-red-400/10 p-2 rounded-lg transition-colors" title="Eliminar">
+                                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5"><path stroke-linecap="round" stroke-linejoin="round" d="m14.74 9-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 0 1-2.244 2.077H8.084a2.25 2.25 0 0 1-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 0 0-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 0 1 3.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 0 0-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 0 0-7.5 0" /></svg>
+                                        </button>
+                                    </div>
+                                </div>
+                            </template>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <script>
         function whatsappConnect() {
             return {
@@ -298,6 +415,7 @@
                     try {
                         await this.checkConnection();
                         this.loadConfig();
+                        this.loadServices();
                         
                         const webhRes = await fetch('/whatsapp/webhook-state');
                         const webhData = await webhRes.json();
@@ -406,6 +524,85 @@
                         alert('Error al conectar con el servidor.');
                     } finally {
                         this.savingConfig = false;
+                    }
+                },
+                
+                // --- SERVICES LOGIC ---
+                showServicesModal: false,
+                showServiceForm: false,
+                savingService: false,
+                services: [],
+                newService: {
+                    name: '',
+                    description: '',
+                    schedules: '',
+                    payment_methods: '',
+                    methodology: ''
+                },
+                async loadServices() {
+                    try {
+                        const response = await fetch('/whatsapp/services');
+                        if (response.ok) {
+                            this.services = await response.json();
+                        }
+                    } catch (e) {
+                        console.error('Error cargando servicios:', e);
+                    }
+                },
+                async saveService() {
+                    this.savingService = true;
+                    try {
+                        const token = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
+                        const formData = new FormData();
+                        
+                        Object.keys(this.newService).forEach(key => {
+                            if (this.newService[key]) formData.append(key, this.newService[key]);
+                        });
+
+                        const fileInput = this.$refs.serviceImage;
+                        if (fileInput.files.length > 0) {
+                            formData.append('image', fileInput.files[0]);
+                        }
+
+                        const response = await fetch('/whatsapp/services', {
+                            method: 'POST',
+                            headers: {
+                                'X-CSRF-TOKEN': token
+                            },
+                            body: formData
+                        });
+
+                        if (response.ok) {
+                            await this.loadServices();
+                            // Reset form
+                            this.newService = { name: '', description: '', schedules: '', payment_methods: '', methodology: '' };
+                            if(fileInput) fileInput.value = '';
+                            this.showServiceForm = false;
+                        } else {
+                            alert('Hubo un error al guardar el servicio.');
+                        }
+                    } catch (e) {
+                        console.error(e);
+                        alert('Error al conectar con el servidor.');
+                    } finally {
+                        this.savingService = false;
+                    }
+                },
+                async deleteService(id) {
+                    if (!confirm('¿Seguro que deseas eliminar este servicio?')) return;
+                    try {
+                        const token = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
+                        const response = await fetch('/whatsapp/services/' + id, {
+                            method: 'DELETE',
+                            headers: {
+                                'X-CSRF-TOKEN': token
+                            }
+                        });
+                        if (response.ok) {
+                            await this.loadServices();
+                        }
+                    } catch (e) {
+                        console.error('Error eliminando servicio:', e);
                     }
                 }
             }

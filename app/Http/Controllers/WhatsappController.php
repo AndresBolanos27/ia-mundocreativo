@@ -189,12 +189,23 @@ class WhatsappController extends Controller
             $personality = $customConfig['personality'] ?? 'Amigable, persuasivo, profesional y conciso';
             $restrictions = $customConfig['restrictions'] ?? 'Si no sabes, responde educadamente que un asesor humano lo contactará pronto.';
 
+            // Obtener servicios de la base de datos
+            $dbServices = \App\Models\Service::all();
+            $catalogList = "";
+            foreach($dbServices as $srv) {
+                $catalogList .= "- ID: {$srv->id} | Nombre: {$srv->name} | Desc: {$srv->description} | Horario: {$srv->schedules} | Pago: {$srv->payment_methods} | Metodología: {$srv->methodology}\n";
+            }
+
+            $servicesText = empty($catalogList) ? "No hay servicios en BD, usa: " . $services : "Catálogo Oficial de Servicios en BD:\n" . $catalogList . "\n(Usa este catálogo para ofrecer y vender)";
+
             $systemPrompt = "Eres el asistente de ventas virtual de MundoCreativo.\n" .
                             "Personalidad: {$personality}\n" .
-                            "Servicios y Valores: {$services}\n" .
+                            "Otros Servicios y Valores: {$services}\n" .
+                            "Catálogo de la Base de Datos:\n{$servicesText}\n" .
                             "Ubicación y Contacto: {$contact}\n" .
                             "Métodos de Pago: {$payments}\n" .
                             "Restricciones: {$restrictions}\n" .
+                            "IMPORTANTE PARA ENVIAR IMÁGENES: Si ofreces o hablas de un servicio específico del catálogo, incluye exactamente la etiqueta [IMG:ID_DEL_SERVICIO] (ejemplo [IMG:5]) en cualquier parte de tu respuesta. El sistema la detectará automáticamente y enviará el folleto/imagen de ese servicio por ti.\n" .
                             "Tu objetivo es conversar con el cliente y cerrar la venta.";
 
             $openAiResponse = Http::withToken($openaiApiKey)
@@ -218,6 +229,14 @@ class WhatsappController extends Controller
             if ($openAiResponse->successful()) {
                 $aiReply = $openAiResponse->json()['choices'][0]['message']['content'];
 
+                $imageIdsToSend = [];
+                if (preg_match_all('/\[IMG:(\d+)\]/i', $aiReply, $matches)) {
+                    foreach($matches[1] as $matchId) {
+                        $imageIdsToSend[] = $matchId;
+                    }
+                    $aiReply = preg_replace('/\[IMG:\d+\]/i', '', $aiReply);
+                }
+
                 // --- ENVIAR RESPUESTA VÍA EVOLUTION API ---
                 $apiUrl = env('EVOLUTION_API_URL', 'https://api-mundocreativo.nexruth.com');
                 $apiKey = env('EVOLUTION_API_KEY');
@@ -226,17 +245,44 @@ class WhatsappController extends Controller
                 // Limpiamos el remoteJid para extraer solo el número
                 $number = str_replace('@s.whatsapp.net', '', $remoteJid);
 
-                $evoResponse = Http::withHeaders([
-                    'apikey' => $apiKey
-                ])->post("{$apiUrl}/message/sendText/{$instanceName}", [
-                    'number' => $number,
-                    'text' => $aiReply,
-                    'options' => [
-                        'delay' => 1500, // Añade un retraso para simular que alguien está escribiendo
-                        'presence' => 'composing' // Muestra "escribiendo..." en el WhatsApp del cliente
-                    ]
-                ]);
-                \Illuminate\Support\Facades\Log::info('Evolution Send Response:', ['status' => $evoResponse->status(), 'body' => $evoResponse->json()]);
+                if (!empty(trim($aiReply))) {
+                    $evoResponse = Http::withHeaders([
+                        'apikey' => $apiKey
+                    ])->post("{$apiUrl}/message/sendText/{$instanceName}", [
+                        'number' => $number,
+                        'text' => trim($aiReply),
+                        'options' => [
+                            'delay' => 1500,
+                            'presence' => 'composing'
+                        ]
+                    ]);
+                    \Illuminate\Support\Facades\Log::info('Evolution Send Response:', ['status' => $evoResponse->status(), 'body' => $evoResponse->json()]);
+                }
+
+                // Enviar imágenes si se detectaron
+                foreach(array_unique($imageIdsToSend) as $srvId) {
+                    $serviceObj = \App\Models\Service::find($srvId);
+                    if ($serviceObj && $serviceObj->image_path) {
+                        $appUrl = env('APP_URL', 'https://mundocreativo.nexruth.com');
+                        $fullImageUrl = rtrim($appUrl, '/') . $serviceObj->image_path;
+                        
+                        $evoMediaResponse = Http::withHeaders([
+                            'apikey' => $apiKey
+                        ])->post("{$apiUrl}/message/sendMedia/{$instanceName}", [
+                            'number' => $number,
+                            'options' => [
+                                'delay' => 1000,
+                                'presence' => 'composing'
+                            ],
+                            'mediaMessage' => [
+                                'mediatype' => 'image',
+                                'caption' => $serviceObj->name,
+                                'media' => $fullImageUrl
+                            ]
+                        ]);
+                        \Illuminate\Support\Facades\Log::info('Evolution Send Media Response:', ['status' => $evoMediaResponse->status(), 'body' => $evoMediaResponse->json()]);
+                    }
+                }
             } else {
                 \Illuminate\Support\Facades\Log::error('Error de OpenAI:', ['status' => $openAiResponse->status(), 'body' => $openAiResponse->json()]);
             }
